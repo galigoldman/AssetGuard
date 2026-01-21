@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="display-6 fw-bold text-white">Dashboard</h1>
+            <p class="text-secondary mb-0">Overview</p>
+        </div>
+        <div>
+            <a href="{{ url_for('check_now') }}" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                    class="bi bi-arrow-repeat me-2" viewBox="0 0 16 16">
+                    <path
+                        d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z" />
+                    <path fill-rule="evenodd"
+                        d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z" />
+                </svg>
+                Sync Prices
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="watchlist-tab" data-bs-toggle="tab" data-bs-target="#watchlist"
+                type="button" role="tab">Watchlist</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button"
+                role="tab">Alert History</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="myTabContent">
+
+        <!-- Watchlist Tab -->
+        <div class="tab-pane fade show active" id="watchlist" role="tabpanel">
+
+            <!-- Add Stock Card -->
+            <div class="card p-4 mb-4 border-dashed border-secondary bg-transparent">
+                <form method="POST" action="{{ url_for('add_stock') }}" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-secondary small">Select Stock</label>
+                        <select class="form-select" name="symbol" required>
+                            <option value="" selected disabled>Choose Symbol...</option>
+                            {% for stock in stock_list %}
+                            <option value="{{ stock }}">{{ stock }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-secondary small">Drop Alert (%)</label>
+                        <input type="number" step="any" class="form-control" name="drop_threshold" value="2.0"
+                            placeholder="e.g. 2.0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-secondary small">Rise Alert (%)</label>
+                        <input type="number" step="any" class="form-control" name="rise_threshold" value="5.0"
+                            placeholder="e.g. 5.0">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Add Stock</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Stock Grid -->
+            <div class="row g-4">
+                {% for symbol, pref in user_prefs.items() %}
+                <div class="col-md-4">
+                    <div class="card h-100 p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-4">
+                            <div>
+                                <h3 class="fw-bold text-white mb-1">{{ symbol }}</h3>
+                                <span class="badge badge-soft-success rounded-pill px-2">Active</span>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-link text-secondary p-0" type="button" data-bs-toggle="dropdown">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                        class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
+                                        <path
+                                            d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z" />
+                                    </svg>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item text-danger"
+                                            href="{{ url_for('remove_stock', symbol=symbol) }}">Remove</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="p-2 border border-secondary rounded text-center">
+                                    <small class="text-secondary d-block mb-1">Drop Threshold</small>
+                                    <span class="text-danger fw-bold">{{ pref.drop_threshold }}%</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 border border-secondary rounded text-center">
+                                    <small class="text-secondary d-block mb-1">Rise Threshold</small>
+                                    <span class="text-success fw-bold">{{ pref.rise_threshold }}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-secondary">No stocks being monitored. Add one above.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div class="tab-pane fade" id="history" role="tabpanel">
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Time</th>
+                                <th>Symbol</th>
+                                <th>Event</th>
+                                <th>Price</th>
+                                <th>Change</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in history %}
+                            <tr>
+                                <td class="ps-4 text-secondary">{{ log.timestamp | datetime }}</td>
+                                <td class="fw-bold">{{ log.symbol }}</td>
+                                <td>
+                                    {% if log.alert_type == 'RISE' %}
+                                    <span class="badge badge-soft-success">RISE</span>
+                                    {% else %}
+                                    <span class="badge badge-soft-danger">DROP</span>
+                                    {% endif %}
+                                </td>
+                                <td>${{ log.price }}</td>
+                                <td class="{{ 'text-success' if log.change_percent > 0 else 'text-danger' }}">
+                                    {{ "%+.2f"|format(log.change_percent) }}%
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-secondary">No alerts sent yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

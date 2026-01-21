@@ -2,3 +2,7 @@ requests
 sendgrid
 python-dotenv
 pytest
+flask
+flask-sqlalchemy
+flask-login
+
