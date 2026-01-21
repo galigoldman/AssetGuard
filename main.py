@@ -27,21 +27,25 @@ class StockMonitor:
         self.from_email = os.getenv('FROM_EMAIL')
 
     def fetch_price(self, symbol):
-        """Fetches the latest close price and previous close price for a symbol."""
-        url = f'https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={symbol}&apikey={self.alpha_vantage_key}'
+        """Fetches the latest close price and previous close price using yfinance."""
         try:
-            response = requests.get(url)
-            data = response.json()
+            import yfinance as yf
             
-            if 'Global Quote' not in data or not data['Global Quote']:
-                print(f"Could not fetch data for symbol: {symbol}. Data: {data}")
+            # Fetch 5 days of history to ensure we get at least 2 trading days
+            ticker = yf.Ticker(symbol)
+            history = ticker.history(period="5d")
+            
+            if len(history) < 2:
+                print(f"Not enough data for symbol: {symbol}")
                 return None, None
 
-            quote = data['Global Quote']
-            current_price = float(quote['05. price'])
-            previous_close = float(quote['08. previous close'])
+            # Get the exact last close (Current Price)
+            current_price = history['Close'].iloc[-1]
             
-            return current_price, previous_close
+            # Get the previous trading day's close
+            previous_close = history['Close'].iloc[-2]
+            
+            return float(current_price), float(previous_close)
         except Exception as e:
             print(f"Error fetching price for {symbol}: {e}")
             return None, None
