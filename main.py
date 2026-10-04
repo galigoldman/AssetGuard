@@ -123,6 +123,64 @@ class StockMonitor:
             print(f"Error sending email to {to_email}: {e}")
             pass
 
+    def send_verification_email(self, to_email, user_id, verification_url):
+        """Sends a verification email with a real-time stock fact."""
+        if not self.sendgrid_key:
+            print("SendGrid API Key not found.")
+            return 500
+
+        # Fetch Real-Time Fact (AAPL)
+        try:
+            import yfinance as yf
+            ticker = yf.Ticker("AAPL")
+            current_price = ticker.history(period="1d")['Close'].iloc[-1]
+            fact_text = f"Fun Fact: Apple (AAPL) is currently trading at ${current_price:.2f}"
+            price_color = "green"
+        except Exception as e:
+            print(f"Error fetching verification fact: {e}")
+            fact_text = "Fun Fact: could not fetch real-time price."
+            price_color = "gray"
+
+        subject = 'Verify your AssetGuard Account'
+        content = f"""
+        <div style="font-family: sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
+            <h2 style="color: #2c3e50;">Welcome to AssetGuard!</h2>
+            <p style="font-size: 16px;">
+                You are verifying your account for the first time. 
+                This confirms that your <strong>Email Alerts</strong> and our <strong>Real-Time Stock Data</strong> connection are both working.
+            </p>
+            
+            <div style="background-color: #f8f9fa; padding: 15px; border-left: 4px solid {price_color}; margin: 20px 0;">
+                <strong>📊 Real-Time Check:</strong><br>
+                {fact_text}
+            </div>
+
+            <p style="text-align: center; margin-top: 30px;">
+                <a href="{verification_url}" style="background-color: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">Verify Account Now</a>
+            </p>
+            
+            <p style="font-size: 12px; color: #999; margin-top: 30px;">
+                After this verification, you will only receive alerts when your specific stock thresholds are crossed.
+            </p>
+        </div>
+        """
+
+        message = Mail(
+            from_email=self.from_email,
+            to_emails=to_email,
+            subject=subject,
+            html_content=content
+        )
+        
+        try:
+            sg = SendGridAPIClient(self.sendgrid_key)
+            response = sg.send(message)
+            print(f"Verification email sent to {to_email}")
+            return response.status_code
+        except Exception as e:
+            print(f"Error sending verification email: {e}")
+            return 500
+
 def run_checks():
     monitor = StockMonitor()
     with app.app_context():

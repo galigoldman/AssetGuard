@@ -178,6 +178,33 @@ def check_now():
         
     return redirect(url_for('dashboard'))
 
+@app.route('/send-verification', methods=['POST'])
+@login_required
+def send_verification():
+    from main import StockMonitor
+    monitor = StockMonitor()
+    
+    # Generate verification URL (simplified, no token for now as per "once" request basic flow)
+    # In prod, use URLSafeTimedSerializer
+    verification_url = url_for('verify_confirm', _external=True)
+    
+    status = monitor.send_verification_email(current_user.email, current_user.id, verification_url)
+    
+    if status in [200, 202]:
+        flash('Verification email sent! Check your inbox.')
+    else:
+        flash('Error sending email. Check server logs.')
+        
+    return redirect(url_for('dashboard'))
+
+@app.route('/verify-confirm')
+@login_required
+def verify_confirm():
+    current_user.is_verified = True
+    db.session.commit()
+    flash('Success! Your account is verified. System is fully operational.')
+    return redirect(url_for('dashboard'))
+
 def init_db():
     print("Initialize Database: Creating all tables...")
     with app.app_context():

@@ -6,9 +6,22 @@
     <div class="d-flex justify-content-between align-items-center mb-5">
         <div>
             <h1 class="display-6 fw-bold text-white">Dashboard</h1>
-            <p class="text-secondary mb-0">Overview</p>
+            <p class="text-secondary mb-0">Overview
+                {% if current_user.is_verified %}
+                <span class="badge bg-success ms-2">Verified System</span>
+                {% else %}
+                <span class="badge bg-warning text-dark ms-2">Unverified</span>
+                {% endif %}
+            </p>
         </div>
-        <div>
+        <div class="d-flex gap-2">
+            {% if not current_user.is_verified %}
+            <form action="{{ url_for('send_verification') }}" method="POST">
+                <button type="submit" class="btn btn-warning">
+                    Verify Connectivity
+                </button>
+            </form>
+            {% endif %}
             <a href="{{ url_for('check_now') }}" class="btn btn-primary">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                     class="bi bi-arrow-repeat me-2" viewBox="0 0 16 16">
